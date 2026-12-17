@@ -11,6 +11,12 @@ permissions:
 jobs:
   release:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      # npm trusted publishing: npm exchanges this job's GitHub OIDC token for a short-lived
+      # publish credential, so no NPM_TOKEN secret exists. The trusted publisher on npmjs.com
+      # must name this repository and this workflow file (release.yml).
+      id-token: write
 
     steps:
       - name: Checkout
@@ -21,35 +27,39 @@ jobs:
         with:
           version: 10
 
+      # No `registry-url`: it makes setup-node write an .npmrc that expects NODE_AUTH_TOKEN,
+      # which gets in the way of the OIDC exchange.
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '24'
           cache: 'pnpm'
           cache-dependency-path: pnpm-lock.yaml
-          registry-url: 'https://registry.npmjs.org'
+
+      - name: Use an npm CLI with trusted publishing (11.5.1 or later)
+        run: npm install -g npm@^11.5.1 && npm --version
+
+      - name: Check the tag matches package.json
+        run: |
+          version="$(node -p "require('./package.json').version")"
+          if [ "v${version}" != "${GITHUB_REF_NAME}" ]; then
+            echo "::error::tag ${GITHUB_REF_NAME} does not match package.json version ${version}"
+            exit 1
+          fi
 
       - name: Install dependencies
-        run: pnpm install
-
-      - name: Cache built themes
-        id: themes-cache
-        uses: actions/cache@v4
-        with:
-          path: dist
-          key: themes-dist-${{ runner.os }}-${{ hashFiles('src/themes/**', 'scripts/build-themes.js') }}
+        run: pnpm install --frozen-lockfile
 
       - name: Build themes
-        if: steps.themes-cache.outputs.cache-hit != 'true'
         run: pnpm run build
 
       - name: Test themes
         run: pnpm test
 
+      # npm (not pnpm) performs the OIDC exchange and attaches provenance automatically.
+      # prepublishOnly rebuilds dist from the tagged sources.
       - name: Publish to npm
-        run: pnpm publish --no-git-checks
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --access public
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v1
@@ -57,4 +67,3 @@ jobs:
           generate_release_notes: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
