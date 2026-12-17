@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-17
+
 ### Fixed
 
 - **`@theme` registers every token.** The build now generates each theme's `@theme` block from its `:root` tokens, using literal values. Previously only the `500` step of `success`, `warning`, `error` and `info` was registered, so utilities such as `bg-success-50` or `text-error-700` did not exist. 54 themes also left `surface-elevated`, `surface-muted`, `border-muted`, `text-subtle`, `text-inverse`, radii and shadows unregistered.
@@ -28,6 +30,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Tests (`pnpm test`) that build every theme and check the structure, a Tailwind 4 compile and the package exports. CI and the release workflow run them.
 
+## [1.7.0] - 2026-07-27
+
+First release under the `tailswatch` package name.
+
+### Changed
+
+- Package renamed from `@pegasusheavy/tailswatch` to `tailswatch`, with a single `./themes/*` export pattern.
+
+### Added
+
+#### Vocaloid Themes (8 new)
+- Miku, Rin, Len, Luka, Kaito, Meiko, Gumi, IA
+
 #### Geocities Theme (1 new)
 - **Geocities** - Peak 1996-1998 chaos with neon colors (magenta, lime, cyan), beveled Windows 95-style effects, and mixed typography (Comic Neue body, Bebas Neue headings, VT323 mono)
 
@@ -45,7 +60,7 @@ Every Bootswatch theme now has both light and dark variants:
 
 ### Changed
 
-- **Total themes increased from 181 to 204**
+- **Total themes increased from 181 to 212**
 - Bootswatch category now features complete light/dark pairs for all themes
 
 ## [1.5.0] - 2026-01-01
@@ -257,6 +272,9 @@ Every Bootswatch theme now has both light and dark variants:
 - Example pages: Admin Dashboard, E-commerce, Photography Portfolio, Forum, SaaS Landing Page
 - Comprehensive UI component examples
 
+[Unreleased]: https://github.com/quinnjr/tailswatch/compare/v1.8.0...develop
+[1.8.0]: https://github.com/quinnjr/tailswatch/releases/tag/v1.8.0
+[1.7.0]: https://www.npmjs.com/package/tailswatch/v/1.7.0
 [1.5.0]: https://github.com/quinnjr/tailswatch/releases/tag/v1.5.0
 [1.4.0]: https://github.com/quinnjr/tailswatch/releases/tag/v1.4.0
 [1.3.0]: https://github.com/quinnjr/tailswatch/releases/tag/v1.3.0
