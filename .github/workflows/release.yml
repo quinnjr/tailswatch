@@ -43,6 +43,9 @@ jobs:
         if: steps.themes-cache.outputs.cache-hit != 'true'
         run: pnpm run build
 
+      - name: Test themes
+        run: pnpm test
+
       - name: Publish to npm
         run: pnpm publish --no-git-checks
         env:

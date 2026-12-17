@@ -7,7 +7,41 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-17
+
+### Fixed
+
+- **`@theme` registers every token.** The build now generates each theme's `@theme` block from its `:root` tokens, using literal values. Previously only the `500` step of `success`, `warning`, `error` and `info` was registered, so utilities such as `bg-success-50` or `text-error-700` did not exist. 54 themes also left `surface-elevated`, `surface-muted`, `border-muted`, `text-subtle`, `text-inverse`, radii and shadows unregistered.
+- **No self-referential theme variables.** 211 themes registered tokens as `--x: var(--x)`. Tailwind emits those into `:root, :host`, where they form a cycle that invalidates the variable in shadow DOM, and whenever the theme is imported into a cascade layer.
+- **No SCSS in the CSS output.** 67 built themes started with an SCSS `@use "tailwindcss";` line. The build now removes every `@use`.
+- **`dark` theme works as a plain stylesheet.** Its tokens now live in `:root` as well as `@theme`, so loading `dist/themes/dark.css` with a `<link>` applies them.
+- **`.css` imports resolve.** `tailswatch/themes/<name>.css` now resolves like `tailswatch/themes/<name>`. Before, Node and webpack/Angular rejected it.
+
+### Changed
+
+- **Text tokens meet WCAG AA.** The build moves `--color-text` and `--color-text-muted` along OKLCH lightness, keeping hue and chroma, until they reach 4.5:1 on every opaque surface token of their theme. This applies to 150 themes; most move slightly (Cosmo's muted gray goes from `#6c757d` to `#6b747c`), while several NBA/NFL/F1 themes, which were at 2–3:1, change visibly. Each adjusted declaration keeps the original value in a comment.
+- The docs site previews each theme with the same tokens the build publishes, including the contrast adjustments and the `dark` theme's tokens.
+
+### Fixed (docs)
+
+- **Docs build.** The docs app imported `theme-fonts.generated.ts`, but neither the file nor its generator was ever committed, so every docs CI run failed. The new `docs/scripts/build-theme-fonts.mjs` derives each theme's Google Fonts query from its `--font-*` tokens. It fails on a family it does not know instead of producing a request Google rejects, and runs before every docs build.
+
 ### Added
+
+- Tests (`pnpm test`) that build every theme and check the structure, a Tailwind 4 compile and the package exports. CI and the release workflow run them.
+
+## [1.7.0] - 2026-07-27
+
+First release under the `tailswatch` package name.
+
+### Changed
+
+- Package renamed from `@pegasusheavy/tailswatch` to `tailswatch`, with a single `./themes/*` export pattern.
+
+### Added
+
+#### Vocaloid Themes (8 new)
+- Miku, Rin, Len, Luka, Kaito, Meiko, Gumi, IA
 
 #### Geocities Theme (1 new)
 - **Geocities** - Peak 1996-1998 chaos with neon colors (magenta, lime, cyan), beveled Windows 95-style effects, and mixed typography (Comic Neue body, Bebas Neue headings, VT323 mono)
@@ -26,7 +60,7 @@ Every Bootswatch theme now has both light and dark variants:
 
 ### Changed
 
-- **Total themes increased from 181 to 204**
+- **Total themes increased from 181 to 212**
 - Bootswatch category now features complete light/dark pairs for all themes
 
 ## [1.5.0] - 2026-01-01
@@ -238,11 +272,14 @@ Every Bootswatch theme now has both light and dark variants:
 - Example pages: Admin Dashboard, E-commerce, Photography Portfolio, Forum, SaaS Landing Page
 - Comprehensive UI component examples
 
-[1.5.0]: https://github.com/pegasusheavy/tailswatch/releases/tag/v1.5.0
-[1.4.0]: https://github.com/pegasusheavy/tailswatch/releases/tag/v1.4.0
-[1.3.0]: https://github.com/pegasusheavy/tailswatch/releases/tag/v1.3.0
-[1.2.0]: https://github.com/pegasusheavy/tailswatch/releases/tag/v1.2.0
-[1.1.1]: https://github.com/pegasusheavy/tailswatch/releases/tag/v1.1.1
-[1.1.0]: https://github.com/pegasusheavy/tailswatch/releases/tag/v1.1.0
-[1.0.0]: https://github.com/pegasusheavy/tailswatch/releases/tag/v1.0.0
+[Unreleased]: https://github.com/quinnjr/tailswatch/compare/v1.8.0...develop
+[1.8.0]: https://github.com/quinnjr/tailswatch/releases/tag/v1.8.0
+[1.7.0]: https://www.npmjs.com/package/tailswatch/v/1.7.0
+[1.5.0]: https://github.com/quinnjr/tailswatch/releases/tag/v1.5.0
+[1.4.0]: https://github.com/quinnjr/tailswatch/releases/tag/v1.4.0
+[1.3.0]: https://github.com/quinnjr/tailswatch/releases/tag/v1.3.0
+[1.2.0]: https://github.com/quinnjr/tailswatch/releases/tag/v1.2.0
+[1.1.1]: https://github.com/quinnjr/tailswatch/releases/tag/v1.1.1
+[1.1.0]: https://github.com/quinnjr/tailswatch/releases/tag/v1.1.0
+[1.0.0]: https://github.com/quinnjr/tailswatch/releases/tag/v1.0.0
 
