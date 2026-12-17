@@ -12,6 +12,10 @@
       "style": "./dist/themes/default.css",
       "default": "./dist/themes/default.css"
     },
+    "./themes/*.css": {
+      "style": "./dist/themes/*.css",
+      "default": "./dist/themes/*.css"
+    },
     "./themes/*": {
       "style": "./dist/themes/*.css",
       "default": "./dist/themes/*.css"
@@ -245,5 +249,8 @@
   },
   "sideEffects": [
     "**/*.css"
-  ]
+  ],
+  "devDependencies": {
+    "tailwindcss": "^4.1.18"
+  }
 }

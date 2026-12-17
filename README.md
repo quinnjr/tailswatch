@@ -20,11 +20,14 @@ yarn add tailswatch
 
 ## Quick Start
 
-Import a theme in your CSS:
+Import Tailwind, then a theme, in your CSS:
 
 ```css
+@import "tailwindcss";
 @import "tailswatch/themes/cosmo";
 ```
+
+The `.css` extension is optional: `tailswatch/themes/cosmo.css` resolves to the same file.
 
 Or import directly in your JavaScript/TypeScript:
 
@@ -153,13 +156,18 @@ Each theme provides a comprehensive set of design tokens:
 - `--radius-{size}` - Border radius (sm, default, md, lg, xl)
 - `--shadow-{size}` - Box shadows (sm, default, md, lg, glow)
 
+## How a theme file is built
+
+Each built theme in `dist/themes/` has two blocks:
+
+- `:root` with every token as a literal value. This makes the file usable as a plain stylesheet (see Dynamic Theme Switching), and your own unlayered `:root { --color-primary-500: ... }` overrides still win.
+- `@theme`, generated from `:root` by `scripts/build-themes.js` with the same literal values. Tailwind 4 therefore generates utilities for every token: all `50`-`950` steps of every palette (`bg-success-50`, `text-error-700`...), the surface and text tokens (`bg-surface-elevated`, `text-text-inverse`...), fonts, radii and shadows. No `--x: var(--x)` self-references reach Tailwind's `:root, :host` output, so themes also work in shadow DOM and inside cascade layers.
+
 ## Creating Custom Themes
 
-Create a new theme file:
+Create a new theme file in `src/themes/` with your tokens in `:root`. The build generates the `@theme` block for you:
 
 ```css
-@use "tailwindcss";
-
 :root {
   /* Define your color palette */
   --color-primary-50: #eff6ff;
@@ -178,13 +186,9 @@ Create a new theme file:
 
   color-scheme: light;
 }
-
-@theme {
-  --color-primary-50: var(--color-primary-50);
-  --color-primary-100: var(--color-primary-100);
-  /* ... register with Tailwind ... */
-}
 ```
+
+Run `pnpm build && pnpm test`: the tests check that every built theme has no SCSS `@use`, registers every `:root` token in `@theme`, and compiles with Tailwind 4 into the expected utilities.
 
 ## Project Structure
 
@@ -209,6 +213,9 @@ pnpm install
 
 # Build all themes
 pnpm run build
+
+# Check the built themes (structure, Tailwind 4 compile, package exports)
+pnpm test
 
 # Run documentation site
 cd docs && pnpm install && pnpm start

@@ -7,7 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- **`@theme` registers every token.** The build now generates each theme's `@theme` block from its `:root` tokens, using literal values. Previously only the `500` step of `success`, `warning`, `error` and `info` was registered, so utilities such as `bg-success-50` or `text-error-700` did not exist. 54 themes also left `surface-elevated`, `surface-muted`, `border-muted`, `text-subtle`, `text-inverse`, radii and shadows unregistered.
+- **No self-referential theme variables.** 211 themes registered tokens as `--x: var(--x)`. Tailwind emits those into `:root, :host`, where they form a cycle that invalidates the variable in shadow DOM, and whenever the theme is imported into a cascade layer.
+- **No SCSS in the CSS output.** 67 built themes started with an SCSS `@use "tailwindcss";` line. The build now removes every `@use`.
+- **`dark` theme works as a plain stylesheet.** Its tokens now live in `:root` as well as `@theme`, so loading `dist/themes/dark.css` with a `<link>` applies them.
+- **`.css` imports resolve.** `tailswatch/themes/<name>.css` now resolves like `tailswatch/themes/<name>`. Before, Node and webpack/Angular rejected it.
+
 ### Added
+
+- Tests (`pnpm test`) that build every theme and check the structure, a Tailwind 4 compile and the package exports. CI and the release workflow run them.
 
 #### Geocities Theme (1 new)
 - **Geocities** - Peak 1996-1998 chaos with neon colors (magenta, lime, cyan), beveled Windows 95-style effects, and mixed typography (Comic Neue body, Bebas Neue headings, VT323 mono)
