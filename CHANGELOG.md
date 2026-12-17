@@ -15,6 +15,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **`dark` theme works as a plain stylesheet.** Its tokens now live in `:root` as well as `@theme`, so loading `dist/themes/dark.css` with a `<link>` applies them.
 - **`.css` imports resolve.** `tailswatch/themes/<name>.css` now resolves like `tailswatch/themes/<name>`. Before, Node and webpack/Angular rejected it.
 
+### Changed
+
+- **Text tokens meet WCAG AA.** The build moves `--color-text` and `--color-text-muted` along OKLCH lightness, keeping hue and chroma, until they reach 4.5:1 on every opaque surface token of their theme. This applies to 150 themes; most move slightly (Cosmo's muted gray goes from `#6c757d` to `#6b747c`), while several NBA/NFL/F1 themes, which were at 2–3:1, change visibly. Each adjusted declaration keeps the original value in a comment.
+- The docs site previews each theme with the same tokens the build publishes, including the contrast adjustments and the `dark` theme's tokens.
+
+### Fixed (docs)
+
+- **Docs build.** The docs app imported `theme-fonts.generated.ts`, but neither the file nor its generator was ever committed, so every docs CI run failed. The new `docs/scripts/build-theme-fonts.mjs` derives each theme's Google Fonts query from its `--font-*` tokens. It fails on a family it does not know instead of producing a request Google rejects, and runs before every docs build.
+
 ### Added
 
 - Tests (`pnpm test`) that build every theme and check the structure, a Tailwind 4 compile and the package exports. CI and the release workflow run them.

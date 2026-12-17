@@ -10,10 +10,17 @@ import { compile } from "tailwindcss";
 
 import {
   buildThemes,
+  contrastRatio,
   customProperties,
+  enforceTextContrast,
+  ensureContrast,
   findBlock,
+  MIN_CONTRAST,
   normalizeTheme,
+  parseColor,
   preprocessScss,
+  SURFACE_TOKENS,
+  TEXT_TOKENS,
 } from "./build-themes.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
@@ -82,6 +89,25 @@ describe("built themes", () => {
     }
   });
 
+  it("keep text and text-muted at WCAG AA (4.5:1) on every opaque surface token", () => {
+    for (const { name, css } of themes) {
+      const tokens = rootTokens(css);
+      const surfaces = SURFACE_TOKENS.filter((token) => tokens.has(token))
+        .map((token) => [token, parseColor(tokens.get(token))])
+        .filter(([, rgb]) => rgb !== null);
+      for (const text of TEXT_TOKENS) {
+        const rgb = tokens.has(text) ? parseColor(tokens.get(text)) : null;
+        if (rgb === null) {
+          continue;
+        }
+        for (const [surface, bg] of surfaces) {
+          const ratio = contrastRatio(rgb, bg);
+          assert.ok(ratio >= MIN_CONTRAST, `${name}: ${text} on ${surface} is ${ratio.toFixed(2)}`);
+        }
+      }
+    }
+  });
+
   it("compile with Tailwind 4 into utilities for every semantic step and surface token", async () => {
     const candidates = [
       "bg-primary-500",
@@ -143,6 +169,37 @@ describe("normalizeTheme", () => {
   it("adds a @theme block when the source has none", () => {
     const css = normalizeTheme(":root {\n  --color-primary-500: #123456;\n}\n");
     assert.equal(themeTokens(css).get("--color-primary-500"), "#123456");
+  });
+});
+
+describe("text contrast", () => {
+  it("parses hex, opaque rgb and oklch, and skips translucent colors", () => {
+    assert.deepEqual(parseColor("#fff"), [1, 1, 1]);
+    assert.deepEqual(parseColor("rgb(255, 0, 0)"), [1, 0, 0]);
+    assert.equal(parseColor("rgba(0, 0, 0, 0.5)"), null);
+    const white = parseColor("oklch(1 0 0)");
+    assert.ok(white.every((c) => Math.abs(c - 1) < 1e-3));
+  });
+
+  it("leaves passing colors alone and moves failing ones just past 4.5:1", () => {
+    const white = [1, 1, 1];
+    assert.equal(ensureContrast(parseColor("#373a3c"), [white]), null);
+    const fixed = parseColor(ensureContrast(parseColor("#999999"), [white]));
+    const ratio = contrastRatio(fixed, white);
+    assert.ok(ratio >= 4.5 && ratio < 4.7, String(ratio));
+    const dark = [0.05, 0.05, 0.05];
+    const lifted = parseColor(ensureContrast(parseColor("#444444"), [dark]));
+    assert.ok(contrastRatio(lifted, dark) >= 4.5);
+  });
+
+  it("rewrites the token in :root and @theme and notes the original", () => {
+    const css = enforceTextContrast(
+      normalizeTheme(":root {\n  --color-surface: #ffffff;\n  --color-text-muted: #aaaaaa;\n}\n")
+    );
+    const fixed = rootTokens(css).get("--color-text-muted");
+    assert.notEqual(fixed, "#aaaaaa");
+    assert.equal(themeTokens(css).get("--color-text-muted"), fixed);
+    assert.match(css, /#aaaaaa adjusted to reach WCAG AA/);
   });
 });
 
