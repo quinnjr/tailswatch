@@ -28,7 +28,7 @@
     "build": "pnpm run clean && pnpm run build:themes",
     "build:themes": "node scripts/build-themes.js",
     "clean": "rm -rf dist build",
-    "test": "node --test scripts/",
+    "test": "node --test scripts/build-themes.test.js",
     "prepublishOnly": "pnpm run build"
   },
   "peerDependencies": {
