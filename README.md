@@ -231,6 +231,12 @@ pnpm test
 cd docs && pnpm install && pnpm start
 ```
 
+## Releasing
+
+Releases follow git-flow: a `release/<version>` branch bumps `package.json` and the CHANGELOG and merges into `main` and back into `develop`. Pushing a `v<version>` tag on `main` runs `.github/workflows/release.yml`, which checks the tag matches `package.json`, builds, tests, publishes to npm and creates the GitHub release.
+
+Publishing uses [npm trusted publishing](https://docs.npmjs.com/trusted-publishers) (OIDC), so the repository holds no npm token. The `tailswatch` package's trusted publisher on npmjs.com is GitHub Actions, repository `quinnjr/tailswatch`, workflow `release.yml`. Renaming that workflow file breaks publishing until the trusted publisher is updated.
+
 ## Contributing
 
 Contributions are welcome! Please feel free to submit a Pull Request. For major changes, please open an issue first to discuss what you would like to change.

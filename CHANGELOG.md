@@ -29,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - Tests (`pnpm test`) that build every theme and check the structure, a Tailwind 4 compile and the package exports. CI and the release workflow run them.
+- Releases publish through npm trusted publishing (GitHub Actions OIDC) with provenance, instead of a stored npm token. The release workflow also checks that the tag matches `package.json`.
 
 ## [1.7.0] - 2026-07-27
 
