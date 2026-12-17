@@ -5,7 +5,7 @@
   "scripts": {
     "prebuild": "pnpm run build:stubs",
     "prestart": "pnpm run build:stubs",
-    "build:stubs": "node scripts/build-theme-stubs.mjs",
+    "build:stubs": "node scripts/build-theme-stubs.mjs && node scripts/build-theme-fonts.mjs",
     "ng": "ng",
     "start": "ng serve",
     "build": "ng build",
