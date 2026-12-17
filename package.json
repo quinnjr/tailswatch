@@ -1,6 +1,6 @@
 {
   "name": "tailswatch",
-  "version": "1.7.0",
+  "version": "1.8.0",
   "description": "Customizable Tailwind CSS 4+ themes for import into other applications. Bootswatch-inspired themes, Material Design themes, programming language-inspired themes, Node.js framework themes, HTTP framework themes, web framework themes, cloud provider themes, NFL team themes, NBA team themes, NHL team themes, motorsports themes, and Vocaloid-inspired themes.",
   "author": "Joseph Quinn",
   "license": "MIT",
